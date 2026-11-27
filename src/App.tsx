@@ -1,29 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Filter, Task } from './types'
 import TaskInput from './components/TaskInput'
 import TaskList from './components/TaskList'
 import FilterBar from './components/FilterBar'
+import { useLocalStorage } from './hooks/useLocalStorage'
 
 const STORAGE_KEY = 'todo-app:tasks'
 
-function loadTasks(): Task[] {
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY)
-		return raw ? (JSON.parse(raw) as Task[]) : []
-	} catch {
-		return []
-	}
-}
-
 function App() {
-	// Lazy initializer: lee localStorage solo en el primer render
-	const [tasks, setTasks] = useState<Task[]>(loadTasks)
+	// Igual que useState, pero persistido en localStorage (ver hooks/useLocalStorage.ts)
+	const [tasks, setTasks] = useLocalStorage<Task[]>(STORAGE_KEY, [])
 	const [filter, setFilter] = useState<Filter>('all')
-
-	// Cada vez que cambian las tareas, se guardan
-	useEffect(() => {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
-	}, [tasks])
 
 	const addTask = (text: string) => {
 		const newTask: Task = { id: Date.now(), text, done: false }
